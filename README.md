@@ -207,6 +207,8 @@ $t   = $templates->duplicate('tpl-1');
 
 ### Listas de contactos — `$client->leadLists()`
 
+> Varios teléfonos por contacto: mapea las columnas adicionales como `phone2` … `phone5` en `columnMapping`; la campaña los marca en orden mientras no haya contacto (`dialingRules.maxAttempts` aplica por número).
+
 ```php
 $lists = $client->leadLists();
 $all  = $lists->list();                                  // array completo

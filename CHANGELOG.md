@@ -4,6 +4,15 @@ All notable changes to `voxcore/sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-10-06
+
+### Added
+
+- `Agents` resource (`$client->agents()`): list, get, create, update, delete, `setStatus()` (supervisor),
+  `sipCredentials()` and **`sessionToken()`** — the short-lived token that runs the VoxCore agent console embedded
+  in your CRM (`POST /agents/{id}/session-token`, scope `settings:telephony`), plus `Agents::loaderUrl()` for the
+  widget script. See "Consola de agente en tu CRM" in the README and `examples/crm-agent-widget.php`.
+
 ## [0.1.0] - 2026-10-03
 
 ### Added

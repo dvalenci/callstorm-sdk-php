@@ -23,8 +23,9 @@ Referencia de la API: [`docs/PUBLIC_API.md`](../../docs/PUBLIC_API.md) y el docu
 8. [Errores](#errores)
 9. [Subida de listas de contactos](#subida-de-listas-de-contactos)
 10. [Webhooks](#webhooks)
-11. [Buenas prácticas](#buenas-prácticas)
-12. [Versionado y compatibilidad](#versionado-y-compatibilidad)
+11. [Consola de agente en tu CRM (widget)](#consola-de-agente-en-tu-crm-widget)
+12. [Buenas prácticas](#buenas-prácticas)
+13. [Versionado y compatibilidad](#versionado-y-compatibilidad)
 
 ## Instalación
 
@@ -151,7 +152,7 @@ incluye. Scopes usados por los recursos:
 | `leads:write` | presign de archivos, crear y borrar listas |
 | `dnc:write` | añadir y quitar números de la lista de no llamar |
 | `reports:export` | listar y crear exportaciones |
-| `settings:telephony` | troncales SIP y caller IDs |
+| `settings:telephony` | troncales SIP, caller IDs, agentes y el token de sesión del widget de agente |
 | `settings:integrations` | webhooks y claves de API |
 | `credits:buy` | iniciar un checkout de créditos |
 
@@ -302,6 +303,18 @@ $all = $keys->list();
 $key = $keys->create('CRM', ['campaign:read', 'campaign:write'], expiresAt: '2027-01-01T00:00:00Z', rateLimitPerMin: 1200);
 $token = $key['token'];      // se devuelve una sola vez
 $keys->delete($key['keyId']);
+```
+
+### Agentes y consola embebida — `$client->agents()`
+
+```php
+$agents = $client->agents();
+$all = $agents->list();                                            // presencia incluida (status, pauseReason, campaignId, currentCall…)
+$ana = $agents->create(['name' => 'Ana Pérez', 'email' => 'ana@empresa.cl', 'extension' => '101'], 'agent-ana');
+$agents->update($ana['agentId'], ['extension' => '102']);
+$agents->setStatus($ana['agentId'], 'PAUSED', 'SUPERVISOR');      // supervisor: AVAILABLE | PAUSED (+ motivo) | OFFLINE
+$session = $agents->sessionToken($ana['agentId'], 8 * 3600);      // token para la consola embebida (ver sección siguiente)
+$agents->delete($ana['agentId']);
 ```
 
 ### Acceso de bajo nivel
@@ -508,6 +521,50 @@ $event = Event::fromRequest($request->getContent(), $request->headers->all(), $s
 ```
 
 Controlador completo en [`examples/laravel-webhook-controller.php`](examples/laravel-webhook-controller.php).
+
+## Consola de agente en tu CRM (widget)
+
+Tus agentes pueden trabajar **sin salir de tu CRM**: la consola de agente de VoxCore (conectarse, pausarse con motivo,
+elegir la campaña que atienden, recibir y hacer llamadas con el softphone del navegador, marcar en modo manual o vista
+previa y calificar cada llamada) se incrusta en tu página y tu backend PHP solo tiene que pedir un **token de sesión**
+por agente.
+
+1. **Alta del agente** (una vez): en *Configuración → Agentes* de VoxCore o con `$client->agents()->create([...])`.
+   Guarda el `agentId` (`ag-…`) junto al usuario de tu CRM.
+2. **Backend, al abrir la página del agente**: pide el token con la clave de API (scope `settings:telephony`).
+
+```php
+$session = $client->agents()->sessionToken($agentId, ttlSec: 8 * 3600, idempotencyKey: 'crm-session-' . session_id());
+// ['token' => 'vxa_live_…', 'agentId' => 'ag-…', 'expiresAt' => '…', 'embedUrl' => 'https://app.voxcore.io/embed/agent']
+$loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.voxcore.io/embed/voxcore-agent.js
+```
+
+3. **Página del CRM**: carga el loader y monta el widget con el token (nunca en la URL ni en logs).
+
+```html
+<div id="voxcore-agent"></div>
+<script src="https://app.voxcore.io/embed/voxcore-agent.js"></script>
+<script>
+  var widget = VoxCoreAgent.mount({ container: '#voxcore-agent', token: '<?= $session['token'] ?>', lang: 'es', height: '760px' });
+  widget.on('call.ringing',   function (e) { abrirFicha(e.call); });   // teléfono, campaña y lead con sus variables
+  widget.on('call.connected', function (e) { abrirFicha(e.call); });   // en colas de conferencia no hay timbrado previo
+  widget.on('call.updated',   function (e) { abrirFicha(e.call); });   // el lead llegó un instante después del evento
+  widget.on('call.ended',     function (e) { registrar(e.call); });    // transactionId, talkSec, disposition
+  widget.on('status',         function (e) { presencia(e.agent); });   // AVAILABLE / PAUSED (+ motivo) / BUSY / …
+  widget.on('session.expired', function () { location.reload(); });    // el backend emite otro token
+</script>
+```
+
+- Eventos: `ready`, `status`, `call.ringing`, `call.connected`, `call.updated`, `call.ended`, `session.expired` (o `*`).
+- Acciones desde la página: `widget.setStatus('AVAILABLE' | 'PAUSED' | 'OFFLINE', motivo?)`, `widget.join(campaignId | null)`,
+  `widget.answer()`, `widget.hangup()`, `widget.setToken(token)` (renovación), `widget.destroy()`.
+- El token actúa **solo como ese agente** y solo en las rutas de la consola; dura 8 h por defecto (5 min – 12 h) y cada
+  emisión queda auditada. Sin loader, también sirve un iframe a mano: `<iframe src="{embedUrl}#token={token}&lang=es"
+  allow="microphone; autoplay">` (el fragmento no llega al servidor y la página lo retira al cargar).
+- El audio es WebRTC entre el navegador del agente y el SBC de VoxCore: tu servidor PHP no participa en la llamada.
+  El iframe necesita el permiso de micrófono (`allow="microphone; autoplay"`, que el loader ya pone).
+
+Ejemplo completo (PHP plano y Laravel): [`examples/crm-agent-widget.php`](examples/crm-agent-widget.php).
 
 ## Buenas prácticas
 

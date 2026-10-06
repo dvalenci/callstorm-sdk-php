@@ -15,6 +15,7 @@ use VoxCore\Http\Request;
 use VoxCore\Http\Response;
 use VoxCore\Http\Transport;
 use VoxCore\Resource\Account;
+use VoxCore\Resource\Agents;
 use VoxCore\Resource\ApiKeys;
 use VoxCore\Resource\Calls;
 use VoxCore\Resource\Campaigns;
@@ -48,7 +49,7 @@ use VoxCore\Resource\Webhooks;
  */
 class Client
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
     public const DEFAULT_BASE_URL = 'https://api.voxcore.io/v1/ext';
 
     /** Maximum number of seconds the client waits for a rate-limit window to reset. */
@@ -172,6 +173,14 @@ class Client
     public function apiKeys(): ApiKeys
     {
         return new ApiKeys($this);
+    }
+
+    /**
+     * Human agents and the session token of the agent console embedded in your CRM.
+     */
+    public function agents(): Agents
+    {
+        return new Agents($this);
     }
 
     /**

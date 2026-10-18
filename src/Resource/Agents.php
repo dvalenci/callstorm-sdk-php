@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
 /**
- * `/agents/*` — human agents of the account (contact center) and the session token that lets the VoxCore agent
+ * `/agents/*` — human agents of the account (contact center) and the session token that lets the Callstorm agent
  * console run embedded in your own CRM (decision #57).
  *
  * Flow for a CRM: when an agent opens the CRM page, the backend calls {@see sessionToken()} with the account's API
  * key (scope `settings:telephony`), renders the page with the token and includes the loader script
  * (`<embedUrl origin>/embed/voxcore-agent.js`, see {@see loaderUrl()}). In the browser,
- * `VoxCoreAgent.mount({ container, token })` frames the console: the agent connects, pauses, picks the campaign,
- * receives and places calls and saves dispositions exactly as in VoxCore, and the page gets `call.ringing` /
+ * `CallstormAgent.mount({ container, token })` frames the console: the agent connects, pauses, picks the campaign,
+ * receives and places calls and saves dispositions exactly as in Callstorm, and the page gets `call.ringing` /
  * `call.connected` / `call.ended` events with the lead for a screen pop.
  */
 final class Agents extends AbstractResource
@@ -100,8 +100,8 @@ final class Agents extends AbstractResource
      * POST /agents/{id}/session-token — short-lived token for the agent console embedded in your CRM.
      *
      * The token (`vxa_…`) acts as this agent only: presence (available / pause / disconnect), campaign (queue), calls,
-     * manual / preview dialing and dispositions — everything the agent does in the VoxCore console — and nothing else
-     * of the API. Hand it to the browser (`VoxCoreAgent.mount({ token })`) and never log it. Audited.
+     * manual / preview dialing and dispositions — everything the agent does in the Callstorm console — and nothing else
+     * of the API. Hand it to the browser (`CallstormAgent.mount({ token })`) and never log it. Audited.
      *
      * @param int|null $ttlSec Lifetime in seconds, 300..43200 (default 28800 = 8 h).
      *

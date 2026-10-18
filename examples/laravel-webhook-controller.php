@@ -3,26 +3,26 @@
 declare(strict_types=1);
 
 /**
- * Laravel controller sketch for VoxCore webhooks.
+ * Laravel controller sketch for Callstorm webhooks.
  *
  * 1. config/services.php:   'voxcore' => ['webhook_secret' => env('VOXCORE_WEBHOOK_SECRET')],
- * 2. routes/api.php:        Route::post('/webhooks/voxcore', VoxCoreWebhookController::class);
+ * 2. routes/api.php:        Route::post('/webhooks/voxcore', CallstormWebhookController::class);
  *    (routes under routes/api.php are not CSRF-protected; if you use routes/web.php, add the path to the
  *    `$except` list of VerifyCsrfToken.)
- * 3. Create a queued job (ProcessVoxCoreEvent) that receives the event as an array and does the real work.
+ * 3. Create a queued job (ProcessCallstormEvent) that receives the event as an array and does the real work.
  */
 
 namespace App\Http\Controllers;
 
-use App\Jobs\ProcessVoxCoreEvent;
+use App\Jobs\ProcessCallstormEvent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use VoxCore\Exception\InvalidSignatureException;
-use VoxCore\Exception\VoxCoreException;
-use VoxCore\Webhook\Event;
+use Callstorm\Exception\InvalidSignatureException;
+use Callstorm\Exception\CallstormException;
+use Callstorm\Webhook\Event;
 
-final class VoxCoreWebhookController extends Controller
+final class CallstormWebhookController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
@@ -33,7 +33,7 @@ final class VoxCoreWebhookController extends Controller
             $event = Event::fromRequest($request->getContent(), $request->headers->all(), $secret);
         } catch (InvalidSignatureException $exception) {
             return response()->json(['error' => 'invalid signature'], 401);
-        } catch (VoxCoreException $exception) {
+        } catch (CallstormException $exception) {
             return response()->json(['error' => 'bad payload'], 400);
         }
 
@@ -43,7 +43,7 @@ final class VoxCoreWebhookController extends Controller
         }
 
         // Answer within 8 s: push the work to the queue.
-        ProcessVoxCoreEvent::dispatch($event->toArray());
+        ProcessCallstormEvent::dispatch($event->toArray());
 
         return response()->json(['status' => 'queued'], 202);
     }
@@ -60,7 +60,7 @@ final class VoxCoreWebhookController extends Controller
  *       } catch (InvalidSignatureException) {
  *           return new Response('invalid signature', 401);
  *       }
- *       $bus->dispatch(new ProcessVoxCoreEvent($event->toArray()));
+ *       $bus->dispatch(new ProcessCallstormEvent($event->toArray()));
  *       return new Response('', 202);
  *   }
  */

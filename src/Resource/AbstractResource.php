@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Client;
+use Callstorm\Client;
 
 /**
  * Shared helpers for resource classes.

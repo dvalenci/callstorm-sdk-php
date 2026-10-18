@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
-use VoxCore\Client;
-use VoxCore\Resource\Agents;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Client;
+use Callstorm\Resource\Agents;
+use Callstorm\Tests\Support\SdkTestCase;
 
 /**
  * Route mapping of the agents resource and the session token of the embedded console (CRM widget).

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests\Webhook;
+namespace Callstorm\Tests\Webhook;
 
 use PHPUnit\Framework\TestCase;
-use VoxCore\Exception\InvalidSignatureException;
-use VoxCore\Exception\VoxCoreException;
-use VoxCore\Webhook\Event;
-use VoxCore\Webhook\Signature;
+use Callstorm\Exception\InvalidSignatureException;
+use Callstorm\Exception\CallstormException;
+use Callstorm\Webhook\Event;
+use Callstorm\Webhook\Signature;
 
 final class EventTest extends TestCase
 {
@@ -98,7 +98,7 @@ final class EventTest extends TestCase
     {
         $body = 'not json';
 
-        $this->expectException(VoxCoreException::class);
+        $this->expectException(CallstormException::class);
         $this->expectExceptionMessage('not a JSON object');
 
         Event::fromRequest($body, ['X-Voxcore-Signature' => Signature::compute($body, self::SECRET)], self::SECRET);
@@ -108,7 +108,7 @@ final class EventTest extends TestCase
     {
         $body = '{"id":"x","data":{}}';
 
-        $this->expectException(VoxCoreException::class);
+        $this->expectException(CallstormException::class);
 
         Event::fromRequest($body, ['X-Voxcore-Signature' => Signature::compute($body, self::SECRET)], self::SECRET);
     }

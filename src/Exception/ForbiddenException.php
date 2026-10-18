@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Exception;
+namespace Callstorm\Exception;
 
 /**
  * 403 FORBIDDEN: the key lacks the scope the endpoint requires.

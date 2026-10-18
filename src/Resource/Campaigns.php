@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Paginator;
+use Callstorm\Paginator;
 
 /**
  * `/campaigns` — create, inspect and drive campaigns.

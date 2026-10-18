@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
-use VoxCore\Client;
-use VoxCore\Exception\ProcessingFailedException;
-use VoxCore\Exception\TimeoutException;
-use VoxCore\Exception\TransportException;
-use VoxCore\Http\Response;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Client;
+use Callstorm\Exception\ProcessingFailedException;
+use Callstorm\Exception\TimeoutException;
+use Callstorm\Exception\TransportException;
+use Callstorm\Http\Response;
+use Callstorm\Tests\Support\SdkTestCase;
 
 final class LeadListsTest extends SdkTestCase
 {

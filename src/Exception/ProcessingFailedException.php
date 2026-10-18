@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Exception;
+namespace Callstorm\Exception;
 
 /**
  * An asynchronous resource (lead list, export) ended in status ERROR.
  */
-class ProcessingFailedException extends VoxCoreException
+class ProcessingFailedException extends CallstormException
 {
     /**
      * @param array<string, mixed> $resource Final representation of the resource.

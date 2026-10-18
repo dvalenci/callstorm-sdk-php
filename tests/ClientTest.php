@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
 use InvalidArgumentException;
-use VoxCore\Client;
-use VoxCore\Exception\VoxCoreException;
-use VoxCore\Http\Response;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Client;
+use Callstorm\Exception\CallstormException;
+use Callstorm\Http\Response;
+use Callstorm\Tests\Support\SdkTestCase;
 
 final class ClientTest extends SdkTestCase
 {
@@ -24,7 +24,7 @@ final class ClientTest extends SdkTestCase
         self::assertSame(self::API_KEY, $request->header('X-Api-Key'));
         self::assertNull($request->header('Authorization'));
         self::assertSame('application/json', $request->header('Accept'));
-        self::assertStringStartsWith('voxcore-php-sdk/' . Client::VERSION, (string) $request->header('User-Agent'));
+        self::assertStringStartsWith('callstorm-php/' . Client::VERSION, (string) $request->header('User-Agent'));
         self::assertNull($request->body);
         self::assertSame('u1', $me['user']['id']);
     }
@@ -146,7 +146,7 @@ final class ClientTest extends SdkTestCase
     {
         $this->transport->queue(new Response(200, [], '<html>oops</html>'));
 
-        $this->expectException(VoxCoreException::class);
+        $this->expectException(CallstormException::class);
 
         $this->client()->get('/me');
     }

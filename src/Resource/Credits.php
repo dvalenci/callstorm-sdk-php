@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Paginator;
+use Callstorm\Paginator;
 
 /**
  * `/credits/*` and `/pricing` — balance movements, payments, packages and checkout.

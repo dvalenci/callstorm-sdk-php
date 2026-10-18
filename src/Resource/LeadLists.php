@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Exception\ProcessingFailedException;
-use VoxCore\Exception\TimeoutException;
-use VoxCore\Paginator;
+use Callstorm\Exception\ProcessingFailedException;
+use Callstorm\Exception\TimeoutException;
+use Callstorm\Paginator;
 
 /**
  * `/lead-lists` — uploaded contact lists and their leads.

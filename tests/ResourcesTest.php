@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
-use VoxCore\Client;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Client;
+use Callstorm\Tests\Support\SdkTestCase;
 
 /**
  * Route mapping of the resource classes (method, path, body) against the OpenAPI document.

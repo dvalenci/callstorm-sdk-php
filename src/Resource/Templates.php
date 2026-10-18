@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
 /**
  * `/templates` — campaign designs (audio, voicebot flow, AI agent).

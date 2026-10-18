@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace VoxCore;
+namespace Callstorm;
 
 use DateTimeImmutable;
 use Exception;
 use InvalidArgumentException;
-use VoxCore\Exception\ApiException;
-use VoxCore\Exception\TransportException;
-use VoxCore\Exception\VoxCoreException;
-use VoxCore\Http\CurlTransport;
-use VoxCore\Http\Request;
-use VoxCore\Http\Response;
-use VoxCore\Http\Transport;
-use VoxCore\Resource\Account;
-use VoxCore\Resource\Agents;
-use VoxCore\Resource\ApiKeys;
-use VoxCore\Resource\Calls;
-use VoxCore\Resource\Campaigns;
-use VoxCore\Resource\Credits;
-use VoxCore\Resource\Dnc;
-use VoxCore\Resource\Exports;
-use VoxCore\Resource\Files;
-use VoxCore\Resource\LeadLists;
-use VoxCore\Resource\Templates;
-use VoxCore\Resource\Webhooks;
+use Callstorm\Exception\ApiException;
+use Callstorm\Exception\TransportException;
+use Callstorm\Exception\CallstormException;
+use Callstorm\Http\CurlTransport;
+use Callstorm\Http\Request;
+use Callstorm\Http\Response;
+use Callstorm\Http\Transport;
+use Callstorm\Resource\Account;
+use Callstorm\Resource\Agents;
+use Callstorm\Resource\ApiKeys;
+use Callstorm\Resource\Calls;
+use Callstorm\Resource\Campaigns;
+use Callstorm\Resource\Credits;
+use Callstorm\Resource\Dnc;
+use Callstorm\Resource\Exports;
+use Callstorm\Resource\Files;
+use Callstorm\Resource\LeadLists;
+use Callstorm\Resource\Templates;
+use Callstorm\Resource\Webhooks;
 
 /**
- * Entry point of the VoxCore SDK.
+ * Entry point of the Callstorm SDK.
  *
  * ```php
- * $client = new \VoxCore\Client('vx_live_...');
+ * $client = new \Callstorm\Client('vx_live_...');
  * $me = $client->me();
  * foreach ($client->campaigns()->list(status: 'RUNNING') as $campaign) { ... }
  * ```
@@ -41,7 +41,7 @@ use VoxCore\Resource\Webhooks;
  *  - `timeout`        (float)    total request timeout in seconds, default 30
  *  - `connectTimeout` (float)    connection timeout in seconds, default 10
  *  - `maxRetries`     (int)      retries after the first attempt, default 2
- *  - `userAgent`      (string)   default `voxcore-php-sdk/<version>`
+ *  - `userAgent`      (string)   default `callstorm-php/<version>`
  *  - `useBearer`      (bool)     send `Authorization: Bearer` instead of `X-Api-Key`, default false
  *  - `transport`      (Transport) custom HTTP transport, default {@see CurlTransport}
  *  - `sleeper`        (callable(float $seconds): void) used when waiting between retries / polls
@@ -49,7 +49,7 @@ use VoxCore\Resource\Webhooks;
  */
 class Client
 {
-    public const VERSION = '0.2.1';
+    public const VERSION = '0.3.0';
     public const DEFAULT_BASE_URL = 'https://api.callstorm.ai/v1/ext';
 
     /** Maximum number of seconds the client waits for a rate-limit window to reset. */
@@ -82,7 +82,7 @@ class Client
     {
         $apiKey = trim($apiKey);
         if ($apiKey === '') {
-            throw new InvalidArgumentException('The VoxCore API key cannot be empty.');
+            throw new InvalidArgumentException('The Callstorm API key cannot be empty.');
         }
 
         $timeout = (float) ($options['timeout'] ?? 30.0);
@@ -91,7 +91,7 @@ class Client
         $this->apiKey = $apiKey;
         $this->baseUrl = rtrim((string) ($options['baseUrl'] ?? self::DEFAULT_BASE_URL), '/');
         $this->maxRetries = max(0, (int) ($options['maxRetries'] ?? 2));
-        $this->userAgent = (string) ($options['userAgent'] ?? sprintf('voxcore-php-sdk/%s (PHP %s)', self::VERSION, PHP_VERSION));
+        $this->userAgent = (string) ($options['userAgent'] ?? sprintf('callstorm-php/%s (PHP %s)', self::VERSION, PHP_VERSION));
         $this->useBearer = (bool) ($options['useBearer'] ?? false);
 
         $transport = $options['transport'] ?? null;
@@ -503,7 +503,7 @@ class Client
 
         $decoded = json_decode($response->body, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new VoxCoreException(sprintf(
+            throw new CallstormException(sprintf(
                 'The API returned a non-JSON body (HTTP %d): %s',
                 $response->status,
                 json_last_error_msg()

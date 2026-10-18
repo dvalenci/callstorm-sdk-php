@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Exception;
+namespace Callstorm\Exception;
 
 /**
  * 401 UNAUTHORIZED: missing, revoked or expired API key.

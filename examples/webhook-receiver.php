@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Plain PHP webhook receiver. Point the VoxCore webhook URL at this script (HTTPS required) and set
+ * Plain PHP webhook receiver. Point the Callstorm webhook URL at this script (HTTPS required) and set
  * VOXCORE_WEBHOOK_SECRET to the `secret` returned by POST /integrations/webhooks.
  *
  * Rules of thumb: verify the signature over the RAW body, answer 2xx within 8 seconds, drop duplicates by
@@ -12,9 +12,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use VoxCore\Exception\InvalidSignatureException;
-use VoxCore\Exception\VoxCoreException;
-use VoxCore\Webhook\Event;
+use Callstorm\Exception\InvalidSignatureException;
+use Callstorm\Exception\CallstormException;
+use Callstorm\Webhook\Event;
 
 $secret = getenv('VOXCORE_WEBHOOK_SECRET');
 if (!is_string($secret) || $secret === '') {
@@ -32,7 +32,7 @@ try {
 } catch (InvalidSignatureException $exception) {
     http_response_code(401);
     exit('Invalid signature');
-} catch (VoxCoreException $exception) {
+} catch (CallstormException $exception) {
     http_response_code(400);
     exit('Bad payload');
 }

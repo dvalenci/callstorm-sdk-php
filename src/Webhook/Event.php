@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Webhook;
+namespace Callstorm\Webhook;
 
-use VoxCore\Exception\InvalidSignatureException;
-use VoxCore\Exception\VoxCoreException;
+use Callstorm\Exception\InvalidSignatureException;
+use Callstorm\Exception\CallstormException;
 
 /**
  * A verified webhook delivery: `{id, type, time, data}`.
@@ -50,7 +50,7 @@ final class Event
      *                                                PSR-7 style `string[]` values are accepted).
      *
      * @throws InvalidSignatureException When the signature header is missing or does not match.
-     * @throws VoxCoreException          When the body is not a valid JSON event.
+     * @throws CallstormException          When the body is not a valid JSON event.
      */
     public static function fromRequest(string $rawBody, array $headers, string $secret): self
     {
@@ -64,7 +64,7 @@ final class Event
 
         $payload = json_decode($rawBody, true);
         if (!is_array($payload)) {
-            throw new VoxCoreException('Webhook body is not a JSON object.');
+            throw new CallstormException('Webhook body is not a JSON object.');
         }
 
         return self::fromArray(
@@ -78,7 +78,7 @@ final class Event
      * Reads the current PHP request (`php://input` + `getallheaders()` / `$_SERVER`) and verifies it.
      *
      * @throws InvalidSignatureException
-     * @throws VoxCoreException
+     * @throws CallstormException
      */
     public static function fromGlobals(string $secret): self
     {
@@ -93,13 +93,13 @@ final class Event
      *
      * @param array<string, mixed> $payload
      *
-     * @throws VoxCoreException When neither the body nor the headers carry a type.
+     * @throws CallstormException When neither the body nor the headers carry a type.
      */
     public static function fromArray(array $payload, ?string $fallbackId = null, ?string $fallbackType = null): self
     {
         $type = isset($payload['type']) && is_string($payload['type']) ? $payload['type'] : $fallbackType;
         if ($type === null || $type === '') {
-            throw new VoxCoreException('Webhook event has no type.');
+            throw new CallstormException('Webhook event has no type.');
         }
 
         $id = isset($payload['id']) && is_string($payload['id']) ? $payload['id'] : ($fallbackId ?? '');

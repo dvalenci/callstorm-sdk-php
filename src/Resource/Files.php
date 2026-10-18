@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
 use InvalidArgumentException;
-use VoxCore\Exception\TransportException;
-use VoxCore\Http\Request;
+use Callstorm\Exception\TransportException;
+use Callstorm\Http\Request;
 
 /**
  * `/files` — pre-signed uploads to object storage (lead files and audio).

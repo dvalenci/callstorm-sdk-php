@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
 /**
  * `/account/*` — engine cells, SIP trunks and caller IDs.

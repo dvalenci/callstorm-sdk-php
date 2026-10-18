@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests\Support;
+namespace Callstorm\Tests\Support;
 
 use LogicException;
-use VoxCore\Exception\TransportException;
-use VoxCore\Http\Request;
-use VoxCore\Http\Response;
-use VoxCore\Http\Transport;
+use Callstorm\Exception\TransportException;
+use Callstorm\Http\Request;
+use Callstorm\Http\Response;
+use Callstorm\Http\Transport;
 
 /**
  * Records every request and answers with queued canned responses (or throws queued exceptions).

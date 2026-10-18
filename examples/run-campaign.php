@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use VoxCore\Client;
-use VoxCore\Exception\ApiException;
-use VoxCore\Exception\InsufficientCreditsException;
-use VoxCore\Exception\ValidationException;
-use VoxCore\Exception\VoxCoreException;
+use Callstorm\Client;
+use Callstorm\Exception\ApiException;
+use Callstorm\Exception\InsufficientCreditsException;
+use Callstorm\Exception\ValidationException;
+use Callstorm\Exception\CallstormException;
 
 $apiKey = getenv('VOXCORE_API_KEY');
 if (!is_string($apiKey) || $apiKey === '') {
@@ -55,7 +55,7 @@ try {
     $trunkId = getenv('VOXCORE_TRUNK_ID') ?: ($client->account()->trunks()[0]['trunkId'] ?? null);
     $callerId = getenv('VOXCORE_CALLER_ID') ?: ($client->account()->callerIds()[0]['e164'] ?? null);
     if ($templateId === null || $trunkId === null || $callerId === null) {
-        throw new VoxCoreException('Create a template, a trunk and a caller ID in the web app first.');
+        throw new CallstormException('Create a template, a trunk and a caller ID in the web app first.');
     }
 
     // 3. Create the campaign (idempotent: re-running the script with the same key will not create a duplicate).
@@ -83,7 +83,7 @@ try {
     // 4. Check the estimate, then launch (or schedule with a startAt).
     $estimate = $client->campaigns()->estimate($campaignId);
     if (!($estimate['canLaunch'] ?? false)) {
-        throw new VoxCoreException('Cannot launch: ' . implode(', ', $estimate['reasons'] ?? []));
+        throw new CallstormException('Cannot launch: ' . implode(', ', $estimate['reasons'] ?? []));
     }
     printf("Estimated cost: %.2f USD\n", ($estimate['micros'] ?? 0) / 1_000_000);
 
@@ -115,7 +115,7 @@ try {
 } catch (ApiException $exception) {
     fwrite(STDERR, sprintf("API error %d %s: %s\n", $exception->status(), $exception->apiCode(), $exception->getMessage()));
     exit(4);
-} catch (VoxCoreException $exception) {
+} catch (CallstormException $exception) {
     fwrite(STDERR, "Error: " . $exception->getMessage() . "\n");
     exit(5);
 }

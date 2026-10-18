@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Http;
+namespace Callstorm\Http;
 
 /**
  * Immutable HTTP request handed to a {@see Transport}.

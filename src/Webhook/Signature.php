@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Webhook;
+namespace Callstorm\Webhook;
 
 /**
  * HMAC-SHA256 signature of webhook deliveries (`X-Voxcore-Signature: sha256=<hex>`).

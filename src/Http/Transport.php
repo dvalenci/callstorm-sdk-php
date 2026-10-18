@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Http;
+namespace Callstorm\Http;
 
-use VoxCore\Exception\TransportException;
+use Callstorm\Exception\TransportException;
 
 /**
  * Minimal HTTP transport abstraction. Implement it to plug another HTTP client (Guzzle, PSR-18, a fake in tests).

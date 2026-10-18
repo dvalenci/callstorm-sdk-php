@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * Consola de agente de VoxCore embebida en tu CRM (decisión #57).
+ * Consola de agente de Callstorm embebida en tu CRM (decisión #57).
  *
- * Flujo: el agente inicia sesión en el CRM → el backend pide a VoxCore un token de sesión para ese agente con la clave
+ * Flujo: el agente inicia sesión en el CRM → el backend pide a Callstorm un token de sesión para ese agente con la clave
  * de API de la cuenta (scope `settings:telephony`) → la página del CRM carga el loader y monta el widget con el token
  * → el agente se conecta, elige campaña, se pausa, recibe y hace llamadas y califica sin salir del CRM, y la página
  * recibe eventos (timbrando, conectada, terminada) con los datos del lead para abrir la ficha del cliente.
  *
- * Requisitos: cada agente del CRM está dado de alta en VoxCore (Configuración → Agentes, o `$client->agents()->create()`)
+ * Requisitos: cada agente del CRM está dado de alta en Callstorm (Configuración → Agentes, o `$client->agents()->create()`)
  * y tu base de datos guarda su `agentId` (`ag-…`). El token dura 8 h por defecto (máximo 12 h); cuando expira, el
  * widget emite `session.expired` y basta con pedir otro y llamar a `widget.setToken()` o recargar la página.
  *
@@ -19,11 +19,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use VoxCore\Client;
-use VoxCore\Resource\Agents;
+use Callstorm\Client;
+use Callstorm\Resource\Agents;
 
 $client = new Client((string) getenv('VOXCORE_API_KEY'));
-$agentId = (string) getenv('VOXCORE_AGENT_ID'); // el agentId de VoxCore guardado junto al usuario del CRM
+$agentId = (string) getenv('VOXCORE_AGENT_ID'); // el agentId de Callstorm guardado junto al usuario del CRM
 
 // 1) Backend: token de sesión para el agente que acaba de entrar al CRM (idempotente por sesión del CRM).
 $session = $client->agents()->sessionToken($agentId, 8 * 3600, 'crm-session-' . session_id());
@@ -36,7 +36,7 @@ echo <<<HTML
 <div id="voxcore-agent"></div>
 <script src="{$loaderUrl}"></script>
 <script>
-  var widget = VoxCoreAgent.mount({
+  var widget = CallstormAgent.mount({
     container: '#voxcore-agent',
     token: {$tokenJson},
     lang: '{$lang}',
@@ -59,17 +59,17 @@ HTML;
 /*
  * Laravel: lo mismo desde un controlador.
  *
- *   public function console(Request $request, \VoxCore\Client $voxcore)
+ *   public function console(Request $request, \Callstorm\Client $voxcore)
  *   {
  *       $agentId = $request->user()->voxcore_agent_id;
  *       $session = $voxcore->agents()->sessionToken($agentId, 8 * 3600, 'crm-session-' . $request->session()->getId());
- *       return view('agents.console', ['token' => $session['token'], 'loaderUrl' => \VoxCore\Resource\Agents::loaderUrl($session)]);
+ *       return view('agents.console', ['token' => $session['token'], 'loaderUrl' => \Callstorm\Resource\Agents::loaderUrl($session)]);
  *   }
  *
  *   {{-- resources/views/agents/console.blade.php --}}
  *   <div id="voxcore-agent"></div>
  *   <script src="{{ $loaderUrl }}"></script>
- *   <script>var widget = VoxCoreAgent.mount({ container: '#voxcore-agent', token: @json($token), lang: 'es' });</script>
+ *   <script>var widget = CallstormAgent.mount({ container: '#voxcore-agent', token: @json($token), lang: 'es' });</script>
  *
  * Sin el loader (iframe a mano): <iframe src="{embedUrl}#token={token}&lang=es" allow="microphone; autoplay"></iframe>
  * — el token viaja en el fragmento (no llega al servidor) y la página lo retira de la barra de direcciones al cargar.

@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes to `voxcore/sdk` are documented here. The format follows
+All notable changes to `callstorm/sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/).
+
+## [0.3.0] - 2026-10-18
+
+First public release, on Packagist as `callstorm/sdk`.
+
+### Changed (breaking)
+
+- Package renamed from `voxcore/sdk` to `callstorm/sdk`, namespace from `VoxCore\` to `Callstorm\` and the base
+  exception from `VoxCoreException` to `CallstormException`. Migration: replace the package in `composer.json` and
+  the namespace prefix in your `use` statements; nothing else changes. The webhook headers (`X-Voxcore-*`) and the
+  agent widget loader (`voxcore-agent.js`) are API contract and keep their names.
+- User agent is now `callstorm-php/<version>`.
+
+Earlier entries below use the new names for readability.
 
 ## [0.2.1] - 2026-10-18
 
@@ -21,7 +35,7 @@ All notable changes to `voxcore/sdk` are documented here. The format follows
 ### Added
 
 - `Agents` resource (`$client->agents()`): list, get, create, update, delete, `setStatus()` (supervisor),
-  `sipCredentials()` and **`sessionToken()`** — the short-lived token that runs the VoxCore agent console embedded
+  `sipCredentials()` and **`sessionToken()`** — the short-lived token that runs the Callstorm agent console embedded
   in your CRM (`POST /agents/{id}/session-token`, scope `settings:telephony`), plus `Agents::loaderUrl()` for the
   widget script. See "Consola de agente en tu CRM" in the README and `examples/crm-agent-widget.php`.
 
@@ -29,7 +43,7 @@ All notable changes to `voxcore/sdk` are documented here. The format follows
 
 ### Added
 
-- `VoxCore\Client` with `X-Api-Key` / Bearer authentication, JSON encoding, cursor pagination (`Paginator`),
+- `Callstorm\Client` with `X-Api-Key` / Bearer authentication, JSON encoding, cursor pagination (`Paginator`),
   rate-limit introspection (`rateLimit()`), `Idempotency-Key` support and automatic retries
   (429 honouring `resetAt`, network errors and 502/503/504 with exponential backoff).
 - Resources mapping every route of the external API: `Campaigns`, `Templates`, `LeadLists`, `Files`, `Dnc`,

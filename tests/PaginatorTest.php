@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
-use VoxCore\Client;
-use VoxCore\Paginator;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Client;
+use Callstorm\Paginator;
+use Callstorm\Tests\Support\SdkTestCase;
 
 final class PaginatorTest extends SdkTestCase
 {

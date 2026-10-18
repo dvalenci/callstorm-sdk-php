@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Exception;
+namespace Callstorm\Exception;
 
 use DateTimeImmutable;
 use Exception;

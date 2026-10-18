@@ -1,14 +1,14 @@
-# VoxCore SDK para PHP
+# Callstorm SDK para PHP
 
-SDK oficial para integrar la **API externa de VoxCore** (campañas de voz salientes: audio, voicebot y agente IA)
+SDK oficial para integrar la **API externa de Callstorm** (campañas de voz salientes: audio, voicebot y agente IA)
 desde cualquier aplicación PHP 8.1+. Cubre todas las rutas de `https://api.callstorm.ai/v1/ext`, la paginación por
 cursor, la idempotencia, el límite de tasa, el mapeo de errores a excepciones y la verificación de webhooks.
 
 - Sin dependencias en tiempo de ejecución más allá de `ext-curl` y `ext-json`.
-- Namespace PSR-4 `VoxCore\`, tipado estricto, compatible con PHP 8.1, 8.2 y 8.3.
-- Transporte HTTP intercambiable (interfaz `VoxCore\Http\Transport`) para usar Guzzle, PSR-18 o un *fake* en tests.
+- Namespace PSR-4 `Callstorm\`, tipado estricto, compatible con PHP 8.1, 8.2 y 8.3.
+- Transporte HTTP intercambiable (interfaz `Callstorm\Http\Transport`) para usar Guzzle, PSR-18 o un *fake* en tests.
 
-Referencia de la API: [`docs/PUBLIC_API.md`](../../docs/PUBLIC_API.md) y el documento OpenAPI
+Referencia de la API: [callstorm.ai/developers](https://callstorm.ai/developers) y el documento OpenAPI
 `https://api.callstorm.ai/v1/public/openapi.json`.
 
 ## Índice
@@ -31,42 +31,12 @@ Referencia de la API: [`docs/PUBLIC_API.md`](../../docs/PUBLIC_API.md) y el docu
 
 Requisitos: PHP ≥ 8.1 con `ext-curl` y `ext-json` (ambas vienen activadas en casi todas las distribuciones).
 
-Mientras el paquete no esté publicado en Packagist, instálalo desde el repositorio Git (VCS) o desde una copia
-local (path). Añade a tu `composer.json`:
-
-```json
-{
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/dvalenci/voxcore"
-        }
-    ],
-    "require": {
-        "voxcore/sdk": "^0.1"
-    }
-}
-```
-
-> El SDK vive en el subdirectorio `sdk/php` del monorepo. Si tu versión de Composer no resuelve paquetes en
-> subdirectorios de un repositorio VCS, usa un repositorio `path` apuntando a una copia local:
-
-```json
-{
-    "repositories": [
-        { "type": "path", "url": "../voxcore/sdk/php", "options": { "symlink": false } }
-    ],
-    "require": { "voxcore/sdk": "*" }
-}
-```
-
-Luego:
-
 ```bash
-composer update voxcore/sdk
+composer require callstorm/sdk
 ```
 
-Cuando se publique en Packagist bastará con `composer require voxcore/sdk`.
+El paquete está en [Packagist](https://packagist.org/packages/callstorm/sdk); el código fuente, en
+[github.com/dvalenci/callstorm-sdk-php](https://github.com/dvalenci/callstorm-sdk-php).
 
 ## Inicio rápido
 
@@ -75,7 +45,7 @@ Cuando se publique en Packagist bastará con `composer require voxcore/sdk`.
 
 require 'vendor/autoload.php';
 
-use VoxCore\Client;
+use Callstorm\Client;
 
 $client = new Client(getenv('VOXCORE_API_KEY')); // vx_live_… en producción, vx_test_… en dev
 
@@ -124,9 +94,9 @@ $client = new Client('vx_live_…', [
     'timeout'        => 30,     // segundos por petición
     'connectTimeout' => 10,     // segundos para conectar
     'maxRetries'     => 2,      // reintentos tras el primer intento (ver "Buenas prácticas")
-    'userAgent'      => 'mi-crm/2.0 voxcore-php-sdk/0.1.0',
+    'userAgent'      => 'mi-crm/2.0 callstorm-php/0.1.0',
     'useBearer'      => false,  // true => Authorization: Bearer vx_… en lugar de X-Api-Key
-    'transport'      => null,   // instancia de VoxCore\Http\Transport (por defecto CurlTransport)
+    'transport'      => null,   // instancia de Callstorm\Http\Transport (por defecto CurlTransport)
 ]);
 ```
 
@@ -332,7 +302,7 @@ $client->put(…); $client->patch(…); $client->delete(…);
 ## Paginación
 
 Las colecciones grandes (`campaigns`, `calls`, `dnc`, `lead-lists/{id}/leads`, `credits/ledger`) devuelven
-`{items, nextCursor}`. El SDK las envuelve en un `VoxCore\Paginator` que sigue `nextCursor` de forma perezosa:
+`{items, nextCursor}`. El SDK las envuelve en un `Callstorm\Paginator` que sigue `nextCursor` de forma perezosa:
 
 ```php
 $calls = $client->calls()->list(campaignId: 'cmp-1', limit: 100);
@@ -379,7 +349,7 @@ hasta `resetAt` (máximo 60 s) y reintenta, hasta `maxRetries` veces. Si se agot
 ## Errores
 
 Toda respuesta de error tiene la forma `{code, message, details}` y se convierte en una excepción de
-`VoxCore\Exception\`. Todas descienden de `VoxCoreException`; las de la API, de `ApiException`, que expone
+`Callstorm\Exception\`. Todas descienden de `CallstormException`; las de la API, de `ApiException`, que expone
 `status()`, `apiCode()`, `getMessage()`, `details()`, `requestId()` e `idempotentReplayed()`.
 
 | HTTP | `code` | Excepción | Extras |
@@ -399,7 +369,7 @@ Además: `TimeoutException` y `ProcessingFailedException` (helpers `waitUntil*`,
 `InvalidSignatureException` (webhooks).
 
 ```php
-use VoxCore\Exception\{ApiException, ConflictException, RateLimitedException, TransportException, ValidationException};
+use Callstorm\Exception\{ApiException, ConflictException, RateLimitedException, TransportException, ValidationException};
 
 try {
     $client->campaigns()->launch($id);
@@ -441,9 +411,9 @@ $list = $lists->createFromFile('deudores.csv', ['name' => 'Deudores', 'country' 
 try {
     $list = $lists->waitUntilReady($list['leadListId'], 300, 3);
     echo "{$list['validRows']} válidos, {$list['rejectedRows']} rechazados";
-} catch (\VoxCore\Exception\ProcessingFailedException $e) {
+} catch (\Callstorm\Exception\ProcessingFailedException $e) {
     // status ERROR: revisa $e->resource()['rejectedFileUrl'] si existe
-} catch (\VoxCore\Exception\TimeoutException $e) {
+} catch (\Callstorm\Exception\TimeoutException $e) {
     // sigue procesando; vuelve a consultar más tarde o suscríbete a lead_list.processed
 }
 ```
@@ -464,7 +434,7 @@ de `data` están en `docs/PUBLIC_API.md` y en `x-webhooks` del OpenAPI.
 ### Verificación de firma
 
 ```php
-use VoxCore\Webhook\Signature;
+use Callstorm\Webhook\Signature;
 
 $valid = Signature::verify($rawBody, $_SERVER['HTTP_X_VOXCORE_SIGNATURE'] ?? '', $secret);
 ```
@@ -475,8 +445,8 @@ La comparación es en tiempo constante y acepta la firma con o sin el prefijo `s
 ### Ejemplo en PHP plano
 
 ```php
-use VoxCore\Exception\InvalidSignatureException;
-use VoxCore\Webhook\Event;
+use Callstorm\Exception\InvalidSignatureException;
+use Callstorm\Webhook\Event;
 
 try {
     $event = Event::fromGlobals($secret);   // lee php://input y las cabeceras, verifica la firma
@@ -512,7 +482,7 @@ public function __invoke(Request $request): JsonResponse
     } catch (InvalidSignatureException) {
         return response()->json(['error' => 'invalid signature'], 401);
     }
-    ProcessVoxCoreEvent::dispatch($event->toArray());
+    ProcessCallstormEvent::dispatch($event->toArray());
     return response()->json(['status' => 'queued'], 202);
 }
 ```
@@ -526,19 +496,19 @@ Controlador completo en [`examples/laravel-webhook-controller.php`](examples/lar
 
 ## Consola de agente en tu CRM (widget)
 
-Tus agentes pueden trabajar **sin salir de tu CRM**: la consola de agente de VoxCore (conectarse, pausarse con motivo,
+Tus agentes pueden trabajar **sin salir de tu CRM**: la consola de agente de Callstorm (conectarse, pausarse con motivo,
 elegir la campaña que atienden, recibir y hacer llamadas con el softphone del navegador, marcar en modo manual o vista
 previa y calificar cada llamada) se incrusta en tu página y tu backend PHP solo tiene que pedir un **token de sesión**
 por agente.
 
-1. **Alta del agente** (una vez): en *Configuración → Agentes* de VoxCore o con `$client->agents()->create([...])`.
+1. **Alta del agente** (una vez): en *Configuración → Agentes* de Callstorm o con `$client->agents()->create([...])`.
    Guarda el `agentId` (`ag-…`) junto al usuario de tu CRM.
 2. **Backend, al abrir la página del agente**: pide el token con la clave de API (scope `settings:telephony`).
 
 ```php
 $session = $client->agents()->sessionToken($agentId, ttlSec: 8 * 3600, idempotencyKey: 'crm-session-' . session_id());
 // ['token' => 'vxa_live_…', 'agentId' => 'ag-…', 'expiresAt' => '…', 'embedUrl' => 'https://app.callstorm.ai/embed/agent']
-$loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.callstorm.ai/embed/voxcore-agent.js
+$loaderUrl = \Callstorm\Resource\Agents::loaderUrl($session); // https://app.callstorm.ai/embed/voxcore-agent.js
 ```
 
 3. **Página del CRM**: carga el loader y monta el widget con el token (nunca en la URL ni en logs).
@@ -547,7 +517,7 @@ $loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.calls
 <div id="voxcore-agent"></div>
 <script src="https://app.callstorm.ai/embed/voxcore-agent.js"></script>
 <script>
-  var widget = VoxCoreAgent.mount({ container: '#voxcore-agent', token: '<?= $session['token'] ?>', lang: 'es', height: '760px' });
+  var widget = CallstormAgent.mount({ container: '#voxcore-agent', token: '<?= $session['token'] ?>', lang: 'es', height: '760px' });
   widget.on('call.ringing',   function (e) { abrirFicha(e.call); });   // teléfono, campaña y lead con sus variables
   widget.on('call.connected', function (e) { abrirFicha(e.call); });   // en colas de conferencia no hay timbrado previo
   widget.on('call.updated',   function (e) { abrirFicha(e.call); });   // el lead llegó un instante después del evento
@@ -563,7 +533,7 @@ $loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.calls
 - El token actúa **solo como ese agente** y solo en las rutas de la consola; dura 8 h por defecto (5 min – 12 h) y cada
   emisión queda auditada. Sin loader, también sirve un iframe a mano: `<iframe src="{embedUrl}#token={token}&lang=es"
   allow="microphone; autoplay">` (el fragmento no llega al servidor y la página lo retira al cargar).
-- El audio es WebRTC entre el navegador del agente y el SBC de VoxCore: tu servidor PHP no participa en la llamada.
+- El audio es WebRTC entre el navegador del agente y el SBC de Callstorm: tu servidor PHP no participa en la llamada.
   El iframe necesita el permiso de micrófono (`allow="microphone; autoplay"`, que el loader ya pone).
 
 Ejemplo completo (PHP plano y Laravel): [`examples/crm-agent-widget.php`](examples/crm-agent-widget.php).
@@ -611,4 +581,4 @@ composer lint   # php -l en todos los archivos
 composer test   # PHPUnit 10
 ```
 
-Licencia MIT — IDTecnology / VoxCore.
+Licencia MIT — IDTecnology / Callstorm.

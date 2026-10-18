@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Exception;
+namespace Callstorm\Exception;
 
-use VoxCore\Http\Response;
+use Callstorm\Http\Response;
 
 /**
  * The API answered with an error status (4xx / 5xx). Specific subclasses exist for the documented error codes.
  */
-class ApiException extends VoxCoreException
+class ApiException extends CallstormException
 {
     /**
      * @param array<string, mixed> $details

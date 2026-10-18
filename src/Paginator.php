@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore;
+namespace Callstorm;
 
 use Generator;
 use IteratorAggregate;

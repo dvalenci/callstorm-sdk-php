@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Exception\ProcessingFailedException;
-use VoxCore\Exception\TimeoutException;
+use Callstorm\Exception\ProcessingFailedException;
+use Callstorm\Exception\TimeoutException;
 
 /**
  * `/exports` — asynchronous CSV/XLSX exports of calls.

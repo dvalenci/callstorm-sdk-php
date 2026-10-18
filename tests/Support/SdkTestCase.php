@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests\Support;
+namespace Callstorm\Tests\Support;
 
 use PHPUnit\Framework\TestCase;
-use VoxCore\Client;
-use VoxCore\Http\Response;
+use Callstorm\Client;
+use Callstorm\Http\Response;
 
 /**
  * Base test case wiring a Client to a FakeTransport with a frozen clock and a recording sleeper.

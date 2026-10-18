@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
 /**
  * `/account/api-keys` — manage API keys. Note: an API key can never create or revoke keys; these endpoints

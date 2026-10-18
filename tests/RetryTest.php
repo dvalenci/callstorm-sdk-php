@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
-use VoxCore\Exception\ApiException;
-use VoxCore\Exception\RateLimitedException;
-use VoxCore\Exception\TransportException;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Exception\ApiException;
+use Callstorm\Exception\RateLimitedException;
+use Callstorm\Exception\TransportException;
+use Callstorm\Tests\Support\SdkTestCase;
 
 final class RetryTest extends SdkTestCase
 {

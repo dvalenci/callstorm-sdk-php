@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests\Webhook;
+namespace Callstorm\Tests\Webhook;
 
 use PHPUnit\Framework\TestCase;
-use VoxCore\Webhook\Signature;
+use Callstorm\Webhook\Signature;
 
 final class SignatureTest extends TestCase
 {

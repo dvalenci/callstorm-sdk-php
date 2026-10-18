@@ -1,6 +1,6 @@
 {
-    "name": "voxcore/sdk",
-    "description": "Official PHP SDK for the VoxCore external API (outbound voice campaigns).",
+    "name": "callstorm/sdk",
+    "description": "Official PHP SDK for the Callstorm external API (outbound voice campaigns).",
     "type": "library",
     "license": "MIT",
     "keywords": ["voxcore", "sdk", "api", "voice", "campaigns", "webhooks"],
@@ -18,12 +18,12 @@
     },
     "autoload": {
         "psr-4": {
-            "VoxCore\\": "src/"
+            "Callstorm\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "VoxCore\\Tests\\": "tests/"
+            "Callstorm\\Tests\\": "tests/"
         }
     },
     "scripts": {

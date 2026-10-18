@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Resource;
+namespace Callstorm\Resource;
 
-use VoxCore\Paginator;
+use Callstorm\Paginator;
 
 /**
  * `/calls` — call attempts and their details (transcript, recording, answers).

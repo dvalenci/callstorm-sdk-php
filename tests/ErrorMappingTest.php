@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace VoxCore\Tests;
+namespace Callstorm\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use VoxCore\Exception\ApiException;
-use VoxCore\Exception\ConflictException;
-use VoxCore\Exception\ForbiddenException;
-use VoxCore\Exception\InsufficientCreditsException;
-use VoxCore\Exception\NotFoundException;
-use VoxCore\Exception\PayloadTooLargeException;
-use VoxCore\Exception\RateLimitedException;
-use VoxCore\Exception\UnauthorizedException;
-use VoxCore\Exception\ValidationException;
-use VoxCore\Http\Response;
-use VoxCore\Tests\Support\SdkTestCase;
+use Callstorm\Exception\ApiException;
+use Callstorm\Exception\ConflictException;
+use Callstorm\Exception\ForbiddenException;
+use Callstorm\Exception\InsufficientCreditsException;
+use Callstorm\Exception\NotFoundException;
+use Callstorm\Exception\PayloadTooLargeException;
+use Callstorm\Exception\RateLimitedException;
+use Callstorm\Exception\UnauthorizedException;
+use Callstorm\Exception\ValidationException;
+use Callstorm\Http\Response;
+use Callstorm\Tests\Support\SdkTestCase;
 
 final class ErrorMappingTest extends SdkTestCase
 {

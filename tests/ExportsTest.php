@@ -40,7 +40,7 @@ final class ExportsTest extends SdkTestCase
     {
         $this->transport->queue(
             self::json(200, ['jobId' => 'job-1', 'status' => 'PROCESSING']),
-            self::json(200, ['jobId' => 'job-1', 'status' => 'READY', 'fileUrl' => 'https://files/x.csv'])
+            self::json(200, ['jobId' => 'job-1', 'status' => 'DONE', 'fileUrl' => 'https://files/x.csv'])
         );
 
         $job = $this->client()->exports()->waitUntilDone('job-1', 60, 5);
@@ -52,7 +52,7 @@ final class ExportsTest extends SdkTestCase
 
     public function testWaitUntilDoneThrowsOnError(): void
     {
-        $this->transport->queue(self::json(200, ['jobId' => 'job-1', 'status' => 'ERROR']));
+        $this->transport->queue(self::json(200, ['jobId' => 'job-1', 'status' => 'FAILED']));
 
         $this->expectException(ProcessingFailedException::class);
 

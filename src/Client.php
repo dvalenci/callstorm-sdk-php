@@ -37,7 +37,7 @@ use VoxCore\Resource\Webhooks;
  * ```
  *
  * Options accepted by the constructor:
- *  - `baseUrl`        (string)   default `https://api.voxcore.io/v1/ext`
+ *  - `baseUrl`        (string)   default `https://api.callstorm.ai/v1/ext` (`api.voxcore.io` still works as an alias)
  *  - `timeout`        (float)    total request timeout in seconds, default 30
  *  - `connectTimeout` (float)    connection timeout in seconds, default 10
  *  - `maxRetries`     (int)      retries after the first attempt, default 2
@@ -49,8 +49,8 @@ use VoxCore\Resource\Webhooks;
  */
 class Client
 {
-    public const VERSION = '0.2.0';
-    public const DEFAULT_BASE_URL = 'https://api.voxcore.io/v1/ext';
+    public const VERSION = '0.2.1';
+    public const DEFAULT_BASE_URL = 'https://api.callstorm.ai/v1/ext';
 
     /** Maximum number of seconds the client waits for a rate-limit window to reset. */
     public const MAX_RATE_LIMIT_WAIT = 60.0;

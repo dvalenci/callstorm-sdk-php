@@ -36,7 +36,7 @@ final class AgentsTest extends SdkTestCase
 
         self::assertSame([], self::decodeBody($this->transport->lastRequest()->body));
         self::assertSame('https://app-dev.voxcore.io/embed/voxcore-agent.js', Agents::loaderUrl($session));
-        self::assertSame('https://app.voxcore.io/embed/voxcore-agent.js', Agents::loaderUrl([]));
+        self::assertSame('https://app.callstorm.ai/embed/voxcore-agent.js', Agents::loaderUrl([]));
     }
 
     public function testAgentRoutes(): void

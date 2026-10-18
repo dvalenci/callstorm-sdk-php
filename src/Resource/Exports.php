@@ -16,9 +16,13 @@ final class Exports extends AbstractResource
     public const FORMAT_XLSX = 'XLSX';
 
     public const STATUS_PENDING = 'PENDING';
-    public const STATUS_PROCESSING = 'PROCESSING';
-    public const STATUS_READY = 'READY';
-    public const STATUS_ERROR = 'ERROR';
+    public const STATUS_RUNNING = 'RUNNING';
+    public const STATUS_DONE = 'DONE';
+    public const STATUS_FAILED = 'FAILED';
+    /** @deprecated since 0.2.1: the API never used these names; kept so existing comparisons still compile. */
+    public const STATUS_PROCESSING = self::STATUS_RUNNING;
+    public const STATUS_READY = self::STATUS_DONE;
+    public const STATUS_ERROR = self::STATUS_FAILED;
 
     /**
      * GET /exports (scope `reports:export`). Returns the full list (not paginated).
@@ -57,11 +61,11 @@ final class Exports extends AbstractResource
     }
 
     /**
-     * Polls GET /exports/{id} until the job is READY (then `fileUrl` is available).
+     * Polls GET /exports/{id} until the job is DONE (then `fileUrl` is available).
      *
-     * @return array<string, mixed> The READY job.
+     * @return array<string, mixed> The DONE job.
      *
-     * @throws ProcessingFailedException When the job ends in status ERROR.
+     * @throws ProcessingFailedException When the job ends in status FAILED.
      * @throws TimeoutException          When `$timeoutSec` elapses first.
      */
     public function waitUntilDone(string $id, int $timeoutSec = 300, int $intervalSec = 3): array
@@ -73,15 +77,15 @@ final class Exports extends AbstractResource
             $job = $this->get($id);
             $status = isset($job['status']) && is_string($job['status']) ? $job['status'] : '';
 
-            if ($status === self::STATUS_READY) {
+            if ($status === self::STATUS_DONE) {
                 return $job;
             }
-            if ($status === self::STATUS_ERROR) {
-                throw new ProcessingFailedException(sprintf('Export %s ended in status ERROR.', $id), $job);
+            if ($status === self::STATUS_FAILED) {
+                throw new ProcessingFailedException(sprintf('Export %s ended in status FAILED.', $id), $job);
             }
             if ($this->client->now() >= $deadline) {
                 throw new TimeoutException(sprintf(
-                    'Export %s was not READY after %d s (last status: %s).',
+                    'Export %s was not DONE after %d s (last status: %s).',
                     $id,
                     $timeoutSec,
                     $status === '' ? 'unknown' : $status

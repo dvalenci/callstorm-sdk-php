@@ -4,9 +4,9 @@
     "type": "library",
     "license": "MIT",
     "keywords": ["voxcore", "sdk", "api", "voice", "campaigns", "webhooks"],
-    "homepage": "https://voxcore.io",
+    "homepage": "https://callstorm.ai",
     "support": {
-        "docs": "https://api.voxcore.io/v1/public/openapi.json"
+        "docs": "https://api.callstorm.ai/v1/public/openapi.json"
     },
     "require": {
         "php": ">=8.1",

@@ -1,7 +1,7 @@
 # VoxCore SDK para PHP
 
 SDK oficial para integrar la **API externa de VoxCore** (campañas de voz salientes: audio, voicebot y agente IA)
-desde cualquier aplicación PHP 8.1+. Cubre todas las rutas de `https://api.voxcore.io/v1/ext`, la paginación por
+desde cualquier aplicación PHP 8.1+. Cubre todas las rutas de `https://api.callstorm.ai/v1/ext`, la paginación por
 cursor, la idempotencia, el límite de tasa, el mapeo de errores a excepciones y la verificación de webhooks.
 
 - Sin dependencias en tiempo de ejecución más allá de `ext-curl` y `ext-json`.
@@ -9,7 +9,7 @@ cursor, la idempotencia, el límite de tasa, el mapeo de errores a excepciones y
 - Transporte HTTP intercambiable (interfaz `VoxCore\Http\Transport`) para usar Guzzle, PSR-18 o un *fake* en tests.
 
 Referencia de la API: [`docs/PUBLIC_API.md`](../../docs/PUBLIC_API.md) y el documento OpenAPI
-`https://api.voxcore.io/v1/public/openapi.json`.
+`https://api.callstorm.ai/v1/public/openapi.json`.
 
 ## Índice
 
@@ -39,7 +39,7 @@ local (path). Añade a tu `composer.json`:
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/idtecnology/voxcore"
+            "url": "https://github.com/dvalenci/voxcore"
         }
     ],
     "require": {
@@ -120,7 +120,7 @@ El flujo completo con manejo de errores está en [`examples/run-campaign.php`](e
 
 ```php
 $client = new Client('vx_live_…', [
-    'baseUrl'        => 'https://api-dev.voxcore.io/v1/ext', // por defecto https://api.voxcore.io/v1/ext
+    'baseUrl'        => 'https://api-dev.callstorm.ai/v1/ext', // por defecto https://api.callstorm.ai/v1/ext
     'timeout'        => 30,     // segundos por petición
     'connectTimeout' => 10,     // segundos para conectar
     'maxRetries'     => 2,      // reintentos tras el primer intento (ver "Buenas prácticas")
@@ -537,15 +537,15 @@ por agente.
 
 ```php
 $session = $client->agents()->sessionToken($agentId, ttlSec: 8 * 3600, idempotencyKey: 'crm-session-' . session_id());
-// ['token' => 'vxa_live_…', 'agentId' => 'ag-…', 'expiresAt' => '…', 'embedUrl' => 'https://app.voxcore.io/embed/agent']
-$loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.voxcore.io/embed/voxcore-agent.js
+// ['token' => 'vxa_live_…', 'agentId' => 'ag-…', 'expiresAt' => '…', 'embedUrl' => 'https://app.callstorm.ai/embed/agent']
+$loaderUrl = \VoxCore\Resource\Agents::loaderUrl($session); // https://app.callstorm.ai/embed/voxcore-agent.js
 ```
 
 3. **Página del CRM**: carga el loader y monta el widget con el token (nunca en la URL ni en logs).
 
 ```html
 <div id="voxcore-agent"></div>
-<script src="https://app.voxcore.io/embed/voxcore-agent.js"></script>
+<script src="https://app.callstorm.ai/embed/voxcore-agent.js"></script>
 <script>
   var widget = VoxCoreAgent.mount({ container: '#voxcore-agent', token: '<?= $session['token'] ?>', lang: 'es', height: '760px' });
   widget.on('call.ringing',   function (e) { abrirFicha(e.call); });   // teléfono, campaña y lead con sus variables
@@ -583,7 +583,7 @@ Ejemplo completo (PHP plano y Laravel): [`examples/crm-agent-widget.php`](exampl
 repositorio. Crea una clave por integración con los scopes mínimos, con caducidad, y rota: crea la nueva, despliega,
 revoca la antigua. Si se filtra, revócala en la web (efecto inmediato) y crea otra; el token no se puede recuperar.
 
-**Ambientes.** Usa claves `vx_test_…` y `baseUrl => 'https://api-dev.voxcore.io/v1/ext'` en desarrollo, y
+**Ambientes.** Usa claves `vx_test_…` y `baseUrl => 'https://api-dev.callstorm.ai/v1/ext'` en desarrollo, y
 `vx_live_…` con la URL por defecto en producción. Separa también los webhooks por ambiente (secretos distintos).
 
 **Webhooks.** Responde `2xx` en menos de 8 s y procesa en segundo plano; descarta entregas repetidas por `id`;
@@ -600,7 +600,7 @@ con `waitUntil*` desde una petición web; si sondeas, hazlo desde un worker con 
   [CHANGELOG](CHANGELOG.md) en versiones menores.
 - Compatible con PHP 8.1, 8.2 y 8.3 (CI en 8.1 y 8.3). Sin dependencias de terceros en producción.
 - Las respuestas son arrays: los campos nuevos que añada la API aparecen automáticamente sin actualizar el SDK.
-- Especificación de referencia: `https://api.voxcore.io/v1/public/openapi.json` (misma versión que sirve la API).
+- Especificación de referencia: `https://api.callstorm.ai/v1/public/openapi.json` (misma versión que sirve la API).
 
 ## Desarrollo del SDK
 

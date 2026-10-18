@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  *   VOXCORE_API_KEY=vx_test_... php examples/run-campaign.php path/to/leads.csv
  *
- * Optional environment: VOXCORE_BASE_URL (dev: https://api-dev.voxcore.io/v1/ext), VOXCORE_TEMPLATE_ID,
+ * Optional environment: VOXCORE_BASE_URL (dev: https://api-dev.callstorm.ai/v1/ext), VOXCORE_TEMPLATE_ID,
  * VOXCORE_TRUNK_ID, VOXCORE_CALLER_ID.
  */
 

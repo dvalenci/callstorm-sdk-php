@@ -4,6 +4,18 @@ All notable changes to `voxcore/sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-10-18
+
+### Fixed
+
+- `Exports::waitUntilDone()` waited for statuses the API never emits (`READY` / `ERROR`) and always timed out. It now
+  follows the API's `PENDING → RUNNING → DONE | FAILED`; the old constants remain as deprecated aliases.
+
+### Changed
+
+- Default base URL is `https://api.callstorm.ai/v1/ext` (the product's brand since decision #63); `api.voxcore.io`
+  keeps working as an alias. README and examples point at callstorm.ai and at the repository `dvalenci/voxcore`.
+
 ## [0.2.0] - 2026-10-06
 
 ### Added

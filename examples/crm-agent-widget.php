@@ -27,7 +27,7 @@ $agentId = (string) getenv('VOXCORE_AGENT_ID'); // el agentId de VoxCore guardad
 
 // 1) Backend: token de sesión para el agente que acaba de entrar al CRM (idempotente por sesión del CRM).
 $session = $client->agents()->sessionToken($agentId, 8 * 3600, 'crm-session-' . session_id());
-$loaderUrl = Agents::loaderUrl($session); // https://app.voxcore.io/embed/voxcore-agent.js
+$loaderUrl = Agents::loaderUrl($session); // https://app.callstorm.ai/embed/voxcore-agent.js
 
 // 2) Página del CRM: el loader monta la consola en un <div> y relaya los eventos. El token nunca va en la URL.
 $lang = 'es';

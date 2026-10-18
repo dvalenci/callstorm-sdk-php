@@ -126,7 +126,7 @@ final class Agents extends AbstractResource
     {
         $parts = parse_url($sessionToken['embedUrl'] ?? '');
         $scheme = is_array($parts) && isset($parts['scheme']) ? $parts['scheme'] : 'https';
-        $host = is_array($parts) && isset($parts['host']) ? $parts['host'] : 'app.voxcore.io';
+        $host = is_array($parts) && isset($parts['host']) ? $parts['host'] : 'app.callstorm.ai';
         $port = is_array($parts) && isset($parts['port']) ? ':' . $parts['port'] : '';
 
         return $scheme . '://' . $host . $port . '/embed/voxcore-agent.js';

@@ -63,7 +63,7 @@ $campaign = $client->campaigns()->create([
     'general' => [
         'name' => 'Cobranza sept', 'type' => 'VOICEBOT', 'language' => 'es',
         'trunkId' => 'trk-…', 'callerId' => '+56912345678',
-        'schedule' => ['timezone' => 'America/Santiago', 'windowStart' => '09:00', 'windowEnd' => '20:00', 'days' => [1, 2, 3, 4, 5]],
+        'schedule' => ['timezone' => 'America/Santiago', 'windowStart' => '09:00', 'windowEnd' => '20:00', 'startDate' => '2026-11-02', 'endDate' => '2026-11-08'],
         'dialingRules' => ['maxAttempts' => 3, 'retryIntervalMin' => 60, 'maxConcurrency' => 10],
     ],
     'templateId' => 'tpl-…',

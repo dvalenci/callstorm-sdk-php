@@ -15,6 +15,7 @@ use Callstorm\Http\Request;
 use Callstorm\Http\Response;
 use Callstorm\Http\Transport;
 use Callstorm\Resource\Account;
+use Callstorm\Resource\Actions;
 use Callstorm\Resource\Agents;
 use Callstorm\Resource\ApiKeys;
 use Callstorm\Resource\Calls;
@@ -49,7 +50,7 @@ use Callstorm\Resource\Webhooks;
  */
 class Client
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
     public const DEFAULT_BASE_URL = 'https://api.callstorm.ai/v1/ext';
 
     /** Maximum number of seconds the client waits for a rate-limit window to reset. */
@@ -168,6 +169,14 @@ class Client
     public function webhooks(): Webhooks
     {
         return new Webhooks($this);
+    }
+
+    /**
+     * Allowed domains and write-only secrets of the HTTP actions of your designs (platform decision #107).
+     */
+    public function actions(): Actions
+    {
+        return new Actions($this);
     }
 
     public function apiKeys(): ApiKeys

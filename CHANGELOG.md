@@ -4,10 +4,14 @@ All notable changes to `callstorm/sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-18
 
 ### Added
 
+- `Actions` resource (`$client->actions()`) for the HTTP actions of the designs (platform decision #107): `get()`,
+  `setHosts($hosts)`, `setSecret($name, $value)` and `deleteSecret($name)` manage the allowed domains and the write-only
+  secrets the templates read as `{{secret:NAME}}`; `Actions::TRIGGER_*` constants name the four triggers (`on_dial`,
+  `on_answer`, `agent_tool`, `on_end`). `Calls::get()` now documents `actionRuns` and `actionVariables`.
 - `Calls::create($to, $templateId, $variables, ...)`: one call now with a template (`POST /calls`, platform decision #106)
   → `{callId, status: "queued"}`; `Calls::get()` answers while the call is queued, ringing or in progress (`state`). New
   webhook events `call.ringing` and `call.answered` (single calls only; `Event::isCallLive()`) and `call.transferred` (alias

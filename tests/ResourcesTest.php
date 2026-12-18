@@ -164,6 +164,32 @@ final class ResourcesTest extends SdkTestCase
         self::assertSame(['phone' => '912345678', 'variables' => ['nombre' => 'Ana']], self::decodeBody($request->body));
     }
 
+    public function testActionsRoutes(): void
+    {
+        $this->transport->queue(
+            self::json(200, ['allowedHosts' => [], 'secrets' => []]),
+            self::json(200, ['allowedHosts' => ['api.example.com'], 'secrets' => []]),
+            self::json(200, ['allowedHosts' => ['api.example.com'], 'secrets' => [['name' => 'CRM_TOKEN', 'updatedAt' => 'now']]]),
+            self::json(200, ['allowedHosts' => ['api.example.com'], 'secrets' => []])
+        );
+        $actions = $this->client()->actions();
+
+        $actions->get();
+        $actions->setHosts(['api.example.com', '*.crm.example.com']);
+        $settings = $actions->setSecret('CRM_TOKEN', 's3cr3t', 'key-1');
+        $actions->deleteSecret('CRM_TOKEN');
+
+        self::assertSame('CRM_TOKEN', $settings['secrets'][0]['name']);
+        $requests = $this->transport->requests;
+        self::assertSame(['GET', 'PUT', 'PUT', 'DELETE'], array_map(static fn ($r): string => $r->method, $requests));
+        self::assertSame(Client::DEFAULT_BASE_URL . '/integrations/actions/hosts', $requests[1]->url);
+        self::assertSame(['allowedHosts' => ['api.example.com', '*.crm.example.com']], self::decodeBody($requests[1]->body));
+        self::assertSame(Client::DEFAULT_BASE_URL . '/integrations/actions/secrets/CRM_TOKEN', $requests[2]->url);
+        self::assertSame(['value' => 's3cr3t'], self::decodeBody($requests[2]->body));
+        self::assertSame('key-1', $requests[2]->header('Idempotency-Key'));
+        self::assertSame(Client::DEFAULT_BASE_URL . '/integrations/actions/secrets/CRM_TOKEN', $requests[3]->url);
+    }
+
     public function testCallsGetUsesCallsPath(): void
     {
         $this->transport->queue(self::json(200, ['callId' => 'call-1', 'recordingUrl' => 'https://signed']));

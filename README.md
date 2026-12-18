@@ -271,6 +271,22 @@ $secret = $hook['secret'];   // ¡se devuelve una sola vez! guárdalo para verif
 $hooks->delete($hook['webhookId']);
 ```
 
+### Acciones HTTP — `$client->actions()`
+
+Un diseño (plantilla) puede llamar a tus endpoints en momentos fijos de cada llamada (`payload['actions']`): `on_dial`
+antes de marcar (responde `{"skip": true}` para apartar el lead), `on_answer` al contestar, `agent_tool` cuando el
+agente de IA decide usar la herramienta durante la conversación y `on_end` al terminar. Solo HTTPS y solo hacia los
+dominios permitidos de la cuenta; los secretos se leen en las plantillas como `{{secret:NAME}}` y nunca se devuelven.
+
+```php
+$actions = $client->actions();
+$settings = $actions->get();                                   // allowedHosts, secrets[{name, updatedAt}], egressIps
+$actions->setHosts(['api.mi-crm.com', '*.interno.mi-crm.com']);
+$actions->setSecret('CRM_TOKEN', getenv('CRM_TOKEN'));          // solo escritura
+$actions->deleteSecret('CRM_TOKEN');
+$runs = $client->calls()->get('call-1')['actionRuns'] ?? [];    // cada intento: trigger, name, ok, status, ms, late, skip
+```
+
 ### Claves de API — `$client->apiKeys()`
 
 ```php

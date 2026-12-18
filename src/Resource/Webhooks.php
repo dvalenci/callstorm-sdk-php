@@ -9,7 +9,13 @@ namespace Callstorm\Resource;
  */
 final class Webhooks extends AbstractResource
 {
+    /** Single calls placed with `POST /calls` only (platform decision #106). */
+    public const EVENT_CALL_RINGING = 'call.ringing';
+    /** Single calls placed with `POST /calls` only (platform decision #106). */
+    public const EVENT_CALL_ANSWERED = 'call.answered';
     public const EVENT_CALL_COMPLETED = 'call.completed';
+    /** Alias of `call.completed` when the call ended transferred. */
+    public const EVENT_CALL_TRANSFERRED = 'call.transferred';
     public const EVENT_CAMPAIGN_STARTED = 'campaign.started';
     public const EVENT_CAMPAIGN_COMPLETED = 'campaign.completed';
     public const EVENT_CAMPAIGN_PAUSED = 'campaign.paused';
@@ -21,7 +27,10 @@ final class Webhooks extends AbstractResource
 
     /** @var string[] Every event name accepted by the API. */
     public const EVENTS = [
+        self::EVENT_CALL_RINGING,
+        self::EVENT_CALL_ANSWERED,
         self::EVENT_CALL_COMPLETED,
+        self::EVENT_CALL_TRANSFERRED,
         self::EVENT_CAMPAIGN_STARTED,
         self::EVENT_CAMPAIGN_COMPLETED,
         self::EVENT_CAMPAIGN_PAUSED,

@@ -17,7 +17,10 @@ use Callstorm\Exception\CallstormException;
  */
 final class Event
 {
+    public const CALL_RINGING = 'call.ringing';
+    public const CALL_ANSWERED = 'call.answered';
     public const CALL_COMPLETED = 'call.completed';
+    public const CALL_TRANSFERRED = 'call.transferred';
     public const CAMPAIGN_STATUS_CHANGED = 'campaign.status_changed';
     public const CAMPAIGN_STARTED = 'campaign.started';
     public const CAMPAIGN_COMPLETED = 'campaign.completed';
@@ -109,9 +112,21 @@ final class Event
         return new self($id, $type, $time, $data, $payload);
     }
 
+    /**
+     * True for `call.completed` and its alias `call.transferred` (the call ended transferred).
+     */
     public function isCallCompleted(): bool
     {
-        return $this->type === self::CALL_COMPLETED;
+        return $this->type === self::CALL_COMPLETED || $this->type === self::CALL_TRANSFERRED;
+    }
+
+    /**
+     * True for `call.ringing` and `call.answered`: progress of a single call placed with `POST /calls`; `data` is the
+     * live call (`state` DIALING / IN_CALL) without result yet.
+     */
+    public function isCallLive(): bool
+    {
+        return $this->type === self::CALL_RINGING || $this->type === self::CALL_ANSWERED;
     }
 
     /**

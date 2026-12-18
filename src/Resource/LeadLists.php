@@ -69,6 +69,21 @@ final class LeadLists extends AbstractResource
     }
 
     /**
+     * POST /lead-lists/{id}/leads (scope `leads:write`, platform decision #106) — injects one lead into a READY list
+     * (409 `LEAD_LIST_NOT_READY` otherwise). `$lead` is `{phone, phones?, variables?}`: `phone` in E.164 or the national
+     * digits of the list's country, `phones` up to 4 extra numbers dialed in order while there is no contact. The lead is
+     * seeded into the active campaigns dialing the list; the answer adds their ids in `campaignIds`.
+     *
+     * @param array<string, mixed> $lead
+     *
+     * @return array<string, mixed> The lead written plus `campaignIds`.
+     */
+    public function addLead(string $id, array $lead, ?string $idempotencyKey = null): array
+    {
+        return self::asObject($this->client->post('/lead-lists/' . self::segment($id) . '/leads', [], $lead, self::writeOptions($idempotencyKey)));
+    }
+
+    /**
      * Presigns and uploads a CSV/XLSX file (`kind: leads`). Returns the storage key to use as `sourceFileKey`.
      * The content type is inferred from the extension when not given (csv => text/csv, xlsx => spreadsheet).
      */

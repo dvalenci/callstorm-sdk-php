@@ -40,6 +40,21 @@ final class EventTest extends TestCase
         self::assertSame('call.completed', $event->toArray()['type']);
     }
 
+    public function testKnowsTheCallEventsAndAliases(): void
+    {
+        $transferred = Event::fromArray(['id' => 'evt-3', 'type' => Event::CALL_TRANSFERRED, 'data' => ['callId' => 'c3', 'disposition' => 'TRANSFERRED']]);
+        self::assertTrue($transferred->isCallCompleted());
+        self::assertFalse($transferred->isCallLive());
+
+        $ringing = Event::fromArray(['id' => 'evt-4', 'type' => Event::CALL_RINGING, 'data' => ['callId' => 'c4', 'state' => 'DIALING']]);
+        self::assertTrue($ringing->isCallLive());
+        self::assertFalse($ringing->isCallCompleted());
+        self::assertSame('DIALING', $ringing->data['state']);
+
+        $answered = Event::fromArray(['id' => 'evt-5', 'type' => Event::CALL_ANSWERED, 'data' => ['callId' => 'c5', 'state' => 'IN_CALL']]);
+        self::assertTrue($answered->isCallLive());
+    }
+
     public function testAcceptsPsr7StyleHeaderArrays(): void
     {
         $body = '{"id":"evt-2","type":"lead_list.processed","time":"2026-09-27T14:03:11Z","data":{"leadListId":"ll-1"}}';

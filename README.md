@@ -189,6 +189,7 @@ $l    = $lists->get('ll-1');                             // status: UPLOADED | P
 $l    = $lists->waitUntilReady('ll-1', timeoutSec: 300, intervalSec: 3);
 $lists->delete('ll-1');
 foreach ($lists->leads('ll-1', limit: 500) as $lead) { … }   // paginado
+$lead = $lists->addLead('ll-1', ['phone' => '912345678', 'variables' => ['nombre' => 'Ana']]);   // un contacto a una lista READY; se siembra en las campañas activas (campaignIds)
 ```
 
 ### Archivos — `$client->files()`
@@ -212,11 +213,14 @@ $dnc->remove('+56912345678');
 
 ```php
 $calls = $client->calls();
+$queued = $calls->create('+56912345678', 'tpl-1', ['nombre' => 'Ana'], idempotencyKey: 'pedido-123');
+// 202 {callId, status: queued}: una llamada ahora con una plantilla, sin lista ni campaña; luego get() o los webhooks
+// call.ringing / call.answered / call.completed. 402 sin saldo, 409 DNC_NUMBER, 429 TRUNK_BUSY con Retry-After.
 $paginator = $calls->list(
     campaignId: 'cmp-1', type: null, from: '2026-09-01T00:00:00Z', to: null,
     disposition: 'ANSWERED', resultCode: 'PROMISE', phone: null, sort: Calls::SORT_NEWEST, limit: 100
 );
-$detail = $calls->get('call-1');   // CallDetail: transcript, answers, dtmfEvents, recordingUrl (prefirmada, 5 min)
+$detail = $calls->get('call-1');   // CallDetail: state (en vivo), transcript, answers, dtmfEvents, recordingUrl (prefirmada, 5 min)
 ```
 
 ### Exportaciones — `$client->exports()`
@@ -427,9 +431,11 @@ Registra la URL (HTTPS) y los eventos con `webhooks()->create()`; la respuesta i
 vez**. Cada entrega es un `POST` con cabeceras `X-Voxcore-Event`, `X-Voxcore-Delivery` y
 `X-Voxcore-Signature: sha256=<hex HMAC-SHA256(secret, cuerpo crudo)>`, y un cuerpo `{id, type, time, data}`.
 
-Eventos: `call.completed`, `campaign.status_changed` (y sus alias `campaign.started`, `campaign.completed`,
-`campaign.paused`), `lead_list.processed`, `balance.low` (alias `credits.low`), `payment.succeeded`. Los esquemas
-de `data` están en `docs/PUBLIC_API.md` y en `x-webhooks` del OpenAPI.
+Eventos: `call.completed` (y su alias `call.transferred` cuando la llamada terminó derivada; `isCallCompleted()` acepta
+ambos), `call.ringing` y `call.answered` (solo llamadas individuales de `calls()->create()`; `isCallLive()`, `data` es la
+llamada en vivo con `state` DIALING / IN_CALL), `campaign.status_changed` (y sus alias `campaign.started`,
+`campaign.completed`, `campaign.paused`), `lead_list.processed`, `balance.low` (alias `credits.low`),
+`payment.succeeded`. Los esquemas de `data` están en `docs/PUBLIC_API.md` y en `x-webhooks` del OpenAPI.
 
 ### Verificación de firma
 

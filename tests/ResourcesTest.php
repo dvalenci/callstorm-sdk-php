@@ -124,6 +124,46 @@ final class ResourcesTest extends SdkTestCase
         self::assertSame(Client::DEFAULT_BASE_URL . '/dnc/%2B5491155550000', $this->transport->requests[1]->url);
     }
 
+    public function testCallsCreatePostsOneCall(): void
+    {
+        $this->transport->queue(self::json(202, ['callId' => 'acc-cmpapi1-ld1-1', 'status' => 'queued']));
+
+        $queued = $this->client()->calls()->create('+56912345678', 'tpl-1', ['nombre' => 'Ana'], null, null, 120, 'order-1');
+
+        self::assertSame('queued', $queued['status']);
+        $request = $this->transport->lastRequest();
+        self::assertSame('POST', $request->method);
+        self::assertSame(Client::DEFAULT_BASE_URL . '/calls', $request->url);
+        self::assertSame(
+            ['to' => '+56912345678', 'templateId' => 'tpl-1', 'variables' => ['nombre' => 'Ana'], 'maxDurationSec' => 120],
+            self::decodeBody($request->body)
+        );
+        self::assertSame('order-1', $request->header('Idempotency-Key'));
+        self::assertContains(\Callstorm\Resource\Webhooks::EVENT_CALL_ANSWERED, \Callstorm\Resource\Webhooks::EVENTS);
+    }
+
+    public function testCallsCreateSendsEmptyVariablesAsAnObject(): void
+    {
+        $this->transport->queue(self::json(202, ['callId' => 'c', 'status' => 'queued']));
+
+        $this->client()->calls()->create('+56912345678', 'tpl-1');
+
+        self::assertSame('{"to":"+56912345678","templateId":"tpl-1","variables":{}}', $this->transport->lastRequest()->body);
+    }
+
+    public function testLeadListsAddLeadPostsToTheListLeads(): void
+    {
+        $this->transport->queue(self::json(201, ['leadId' => 'ld1', 'phoneE164' => '+56912345678', 'campaignIds' => ['cmp-1']]));
+
+        $lead = $this->client()->leadLists()->addLead('ll-1', ['phone' => '912345678', 'variables' => ['nombre' => 'Ana']]);
+
+        self::assertSame(['cmp-1'], $lead['campaignIds']);
+        $request = $this->transport->lastRequest();
+        self::assertSame('POST', $request->method);
+        self::assertSame(Client::DEFAULT_BASE_URL . '/lead-lists/ll-1/leads', $request->url);
+        self::assertSame(['phone' => '912345678', 'variables' => ['nombre' => 'Ana']], self::decodeBody($request->body));
+    }
+
     public function testCallsGetUsesCallsPath(): void
     {
         $this->transport->queue(self::json(200, ['callId' => 'call-1', 'recordingUrl' => 'https://signed']));

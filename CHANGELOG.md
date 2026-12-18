@@ -4,6 +4,18 @@ All notable changes to `callstorm/sdk` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `Calls::create($to, $templateId, $variables, ...)`: one call now with a template (`POST /calls`, platform decision #106)
+  → `{callId, status: "queued"}`; `Calls::get()` answers while the call is queued, ringing or in progress (`state`). New
+  webhook events `call.ringing` and `call.answered` (single calls only; `Event::isCallLive()`) and `call.transferred` (alias
+  of `call.completed` for transferred calls, accepted by `Event::isCallCompleted()`); `Webhooks::EVENT_CALL_RINGING`,
+  `EVENT_CALL_ANSWERED`, `EVENT_CALL_TRANSFERRED` and the matching `Event::` constants.
+- `LeadLists::addLead($id, $lead)`: inject one lead into a READY list (`POST /lead-lists/{id}/leads`); the lead is seeded
+  into the active campaigns dialing the list (`campaignIds` in the answer).
+
 ## [0.3.0] - 2026-10-18
 
 First public release, on Packagist as `callstorm/sdk`.
